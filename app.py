@@ -37,18 +37,34 @@ def feature_a_predict_calories(model):
     return pred_kcal
 
 
+# [기능 B] 소모 칼로리를 밥 공기 수나 추가 러닝 시간(분)으로 환산
+def feature_b_convert_activity(pred_kcal):
+    rice_bowls = pred_kcal / RICE_BOWL_KCAL
+    extra_run_min = pred_kcal / EXTRA_RUNNING_KCAL_PER_MIN
+    print(f"\n👉 [기능 B 결과] {pred_kcal:.1f} kcal 환산 안내")
+    print(f"   - 밥 공기 환산: 약 {rice_bowls:.2f} 공기 (1공기 {RICE_BOWL_KCAL:.0f}kcal 기준)")
+    print(f"   - 추가 러닝 환산: 약 {extra_run_min:.1f} 분 (분당 {EXTRA_RUNNING_KCAL_PER_MIN:.0f}kcal 기준)")
+
+
 def main():
     model = load_model()
+    last_pred_kcal = None
 
     while True:
-        print("\n=== 운동 소모 칼로리 예측 및 루틴 가이드 ===")
-        print("1. 기능 A:예상 소모 칼로리 계산")
+        print("\n=== 운동 소모 칼로리 예측 및 루틴 가이드 CLI ===")
+        print("1. 기능 A: 예상 소모 칼로리 계산")
+        print("2. 기능 B: 음식(밥 공기)·추가 러닝 시간 환산")
         print("0. 종료")
 
         choice = input("메뉴를 선택하세요: ").strip()
 
         if choice == "1":
-            feature_a_predict_calories(model)
+            last_pred_kcal = feature_a_predict_calories(model)
+        elif choice == "2":
+            if last_pred_kcal is None:
+                print("먼저 기능 A를 실행해 예상 소모 칼로리를 계산합니다.")
+                last_pred_kcal = feature_a_predict_calories(model)
+            feature_b_convert_activity(last_pred_kcal)
         elif choice == "0":
             print("프로그램을 종료합니다.")
             break
