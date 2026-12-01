@@ -46,14 +46,35 @@ def feature_b_convert_activity(pred_kcal):
     print(f"   - 추가 러닝 환산: 약 {extra_run_min:.1f} 분 (분당 {EXTRA_RUNNING_KCAL_PER_MIN:.0f}kcal 기준)")
 
 
+# [기능 C] 목표 감량 칼로리 대비 달성률 진단 및 부족분 보충 운동 시간 안내
+def feature_c_goal_diagnosis(pred_kcal):
+    while True:
+        target_kcal = float(input("\n목표 감량 칼로리를 입력하세요 (kcal, 0보다 큰 값): "))
+        if target_kcal > 0:
+            break
+        print("0보다 큰 숫자를 입력해주세요.")
+
+    achievement_rate = (pred_kcal / target_kcal) * 100.0
+    deficit_kcal = max(0.0, target_kcal - pred_kcal)
+    needed_run_min = deficit_kcal / EXTRA_RUNNING_KCAL_PER_MIN
+
+    print(f"\n👉 [기능 C 결과] 목표 {target_kcal:.1f} kcal 대비 달성률: {achievement_rate:.1f}%")
+    if deficit_kcal == 0:
+        print("   - 축하합니다! 오늘 목표 감량 칼로리를 달성했습니다.")
+    else:
+        print(f"   - 부족 칼로리: 약 {deficit_kcal:.1f} kcal")
+        print(f"   - 보충 가이드: 추가 러닝 약 {needed_run_min:.1f} 분 권장 (분당 {EXTRA_RUNNING_KCAL_PER_MIN:.0f}kcal 기준)")
+
+
 def main():
     model = load_model()
     last_pred_kcal = None
 
     while True:
-        print("\n=== 운동 소모 칼로리 예측 및 루틴 가이드 CLI ===")
+        print("\n=== 운동 소모 칼로리 예측 및 루틴 가이드 ===")
         print("1. 기능 A: 예상 소모 칼로리 계산")
         print("2. 기능 B: 음식(밥 공기)·추가 러닝 시간 환산")
+        print("3. 기능 C: 목표 감량 칼로리 달성률 진단 및 보충 운동 추천")
         print("0. 종료")
 
         choice = input("메뉴를 선택하세요: ").strip()
@@ -65,6 +86,11 @@ def main():
                 print("먼저 기능 A를 실행해 예상 소모 칼로리를 계산합니다.")
                 last_pred_kcal = feature_a_predict_calories(model)
             feature_b_convert_activity(last_pred_kcal)
+        elif choice == "3":
+            if last_pred_kcal is None:
+                print("먼저 기능 A를 실행해 예상 소모 칼로리를 계산합니다.")
+                last_pred_kcal = feature_a_predict_calories(model)
+            feature_c_goal_diagnosis(last_pred_kcal)
         elif choice == "0":
             print("프로그램을 종료합니다.")
             break
